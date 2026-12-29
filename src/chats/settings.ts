@@ -182,8 +182,14 @@ export const loadAiSettingsFromLocalStorage = (): void => {
 
 		if (typeof parsed.provider === 'string')
 			aiSettings.provider = parsed.provider as Provider
-		if (typeof parsed.models === 'object' && parsed.models)
-			aiSettings.models = parsed.models
+		if (typeof parsed.models === 'object' && parsed.models) {
+			// Merge per provider: replacing the map would drop the default model of any
+			// provider missing from an older stored object.
+			for (const [k, v] of Object.entries(parsed.models)) {
+				if (typeof v === 'string' && v)
+					aiSettings.models[k as Provider] = v
+			}
+		}
 		if (typeof parsed.apiKeys === 'object' && parsed.apiKeys) {
 			for (const [k, v] of Object.entries(parsed.apiKeys)) {
 				if (typeof v === 'string') {

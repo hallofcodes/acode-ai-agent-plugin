@@ -1,12 +1,12 @@
 import { ContextFile } from "../panel/types"
 
 export const getWorkspaceFolders = () =>
-   window.addedFolder?.map(folder => folder.url)
+   window.addedFolder?.map(folder => folder.url) ?? []
 
 export const getActiveFiles = () => {
    const workspaceFolders = getWorkspaceFolders()
 
-   return window.editorManager?.files
+   return (window.editorManager?.files ?? [])
       .map((file: Acode.EditorFile): ContextFile | null => {
          const newFile: ContextFile = {
             id: file.id,
@@ -20,14 +20,15 @@ export const getActiveFiles = () => {
          // --- Firstly check if the active file is under the workspace, then use relative path for filename ---
          for (const folder of workspaceFolders) {
             if (file.location?.startsWith(folder)) {
-               const shortLocation = file.location
+               const relative = file.location
                   .slice(folder.length)
-                  .replace(/^\/+|\/+$/g, '')
+                  .replace(/^\/+/, '')
+               const directory = relative.split('/').slice(0, -1).join('/')
 
-               newFile.previewName = file.filename + ' /' + shortLocation
-               newFile.previewUri =
-                  (shortLocation == '' ? '' : shortLocation + '/') +
-                  file.filename
+               newFile.previewName = directory
+                  ? file.filename + ' /' + directory
+                  : file.filename
+               newFile.previewUri = relative
             }
          }
 
